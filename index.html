@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFC na Palma da Mão - CPC 00</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(180deg,#eef5ff,#d8e7ff);
+  color:#1f2d45;
+}
+
+.app{
+  max-width:430px;
+  margin:auto;
+  min-height:100vh;
+  padding:12px;
+}
+
+.header{
+  background:linear-gradient(135deg,#1d5fd1,#3f7fff,#6ca7ff);
+  color:white;
+  padding:18px;
+  border-radius:24px;
+  text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+  margin-bottom:12px;
+}
+
+.header h1{
+  margin:0;
+  font-size:21px;
+}
+
+.header h2{
+  margin:6px 0 0;
+  font-size:15px;
+}
+
+.header p{
+  margin-top:6px;
+  font-size:12px;
+}
+
+.topo{
+  display:flex;
+  gap:8px;
+  margin-bottom:10px;
+}
+
+.info{
+  flex:1;
+  background:white;
+  padding:10px;
+  border-radius:14px;
+  text-align:center;
+  color:#1d5fd1;
+  font-size:13px;
+  font-weight:bold;
+  box-shadow:0 3px 10px rgba(0,0,0,.10);
+}
+
+.painel{
+  background:white;
+  border-radius:18px;
+  padding:10px;
+  margin-bottom:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,.10);
+}
+
+.painel h3{
+  margin:0 0 10px;
+  text-align:center;
+  color:#1d5fd1;
+  font-size:13px;
+}
+
+.grade{
+  display:flex;
+  overflow-x:auto;
+  gap:6px;
+  padding-bottom:4px;
+}
+
+.btn-numero{
+  min-width:42px;
+  padding:8px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#1d5fd1,#3f7fff,#6ca7ff);
+  color:white;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 3px 8px rgba(0,0,0,.15);
+}
+
+.btn-numero.ativo{
+  outline:3px solid #ffe082;
+}
+
+.card{
+  background:white;
+  border-radius:24px;
+  padding:18px;
+  box-shadow:0 6px 20px rgba(0,0,0,.12);
+  min-height:560px;
+}
+
+.enunciado{
+  font-size:15px;
+  line-height:1.65;
+  color:#18489e;
+  font-weight:bold;
+  white-space:pre-line;
+}
+
+.alternativa{
+  background:#f3f8ff;
+  border:2px solid #cfe0ff;
+  border-radius:16px;
+  padding:14px;
+  margin:10px 0;
+  cursor:pointer;
+  line-height:1.5;
+  font-size:14px;
+  font-weight:bold;
+  transition:.2s;
+}
+
+.alternativa:hover{
+  background:#e6f0ff;
+}
+
+.correta{
+  background:#d9ffd9!important;
+  border-color:#17a317!important;
+}
+
+.errada{
+  background:#ffdcdc!important;
+  border-color:#d10000!important;
+}
+
+.resposta{
+  display:none;
+  margin-top:18px;
+  background:#eef5ff;
+  border-left:6px solid #1d5fd1;
+  border-radius:14px;
+  padding:15px;
+  line-height:1.65;
+  font-size:14px;
+  white-space:pre-line;
+}
+
+.exibir .resposta{
+  display:block;
+}
+
+.botoes{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:18px;
+}
+
+button{
+  background:linear-gradient(135deg,#1d5fd1,#3f7fff,#6ca7ff);
+  color:white;
+  border:none;
+  border-radius:14px;
+  padding:12px;
+  font-size:13px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+
+.btn-largo{
+  grid-column:span 2;
+}
+
+.rodape{
+  text-align:center;
+  margin:14px 0 4px;
+  color:#1d5fd1;
+  font-size:12px;
+  font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+  <h1>📱 CFC NA PALMA DA MÃO</h1>
+  <h2>CPC 00 (R2)</h2>
+  <p>Questões 31 a 40</p>
+</div>
+
+<div class="topo">
+  <div class="info" id="score">0 / 10</div>
+  <div class="info" id="contador">Questão 31</div>
+</div>
+
+<div class="painel">
+  <h3>📌 Navegação Rápida</h3>
+  <div class="grade" id="painelQuestoes"></div>
+</div>
+
+<div id="quiz"></div>
+
+<div class="rodape">
+Curso de Contabilidade Professor Moreira
+</div>
+
+</div>
+
+<script>
+
+const questoes = [
+
+{
+q:`31. A informação financeira deve representar de forma fidedigna os fenômenos econômicos que pretende representar.
+
+Para isso, ela precisa ser:`,
+a:[
+`(A) comparável, tempestiva e compreensível.`,
+`(B) completa, neutra e livre de erros.`,
+`(C) relevante, verificável e prudente.`,
+`(D) tempestiva, relevante e verificável.`,
+`(E) material, prudente e comparável.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+Representação fidedigna exige:
+✔ completa
+✔ neutra
+✔ livre de erros`
+},
+
+{
+q:`32. Um passivo existe quando a entidade possui:`,
+a:[
+`(A) expectativa de saída de caixa.`,
+`(B) obrigação futura provável.`,
+`(C) obrigação presente de transferir recurso econômico.`,
+`(D) despesa já reconhecida.`,
+`(E) patrimônio líquido negativo.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Passivo:
+obrigação presente de transferir recurso econômico como resultado de eventos passados.`
+},
+
+{
+q:`33. A relevância da informação contábil-financeira é afetada quando:`,
+a:[
+`(A) a informação deixa de ser comparável.`,
+`(B) a informação não influencia decisões.`,
+`(C) a entidade utiliza estimativas.`,
+`(D) a entidade divulga informações complementares.`,
+`(E) há notas explicativas extensas.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+Informação relevante deve possuir capacidade de influenciar decisões econômicas.`
+},
+
+{
+q:`34. A verificabilidade ajuda os usuários a terem confiança de que a informação:`,
+a:[
+`(A) elimina subjetividade.`,
+`(B) é perfeitamente precisa.`,
+`(C) representa fielmente os fenômenos econômicos.`,
+`(D) substitui auditoria.`,
+`(E) impede fraudes contábeis.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Verificabilidade aumenta a confiança na representação fidedigna.`
+},
+
+{
+q:`35. Um recurso econômico é controlado pela entidade quando:`,
+a:[
+`(A) pertence juridicamente aos sócios.`,
+`(B) existe potencial de gerar benefícios econômicos.`,
+`(C) possui apenas forma física.`,
+`(D) depende exclusivamente de lucro futuro.`,
+`(E) foi adquirido mediante pagamento à vista.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+Recurso econômico:
+direito que possui potencial de produzir benefícios econômicos.`
+},
+
+{
+q:`36. A comparabilidade é aprimorada quando a entidade:`,
+a:[
+`(A) muda frequentemente suas políticas contábeis.`,
+`(B) elimina notas explicativas.`,
+`(C) utiliza critérios consistentes ao longo do tempo.`,
+`(D) evita estimativas.`,
+`(E) utiliza apenas custo histórico.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Consistência favorece a comparabilidade entre períodos.`
+},
+
+{
+q:`37. O objetivo do relatório financeiro para fins gerais é fornecer informações úteis principalmente para:`,
+a:[
+`(A) empregados e sindicatos.`,
+`(B) fornecedores específicos.`,
+`(C) investidores, credores e financiadores.`,
+`(D) governo e fiscalização.`,
+`(E) administradores internos apenas.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Usuários primários:
+✔ investidores
+✔ credores
+✔ financiadores`
+},
+
+{
+q:`38. Sobre prudência, assinale a correta:`,
+a:[
+`(A) autoriza subavaliação intencional de ativos.`,
+`(B) elimina a neutralidade.`,
+`(C) significa cautela em julgamentos sob incerteza.`,
+`(D) permite reconhecimento antecipado de receitas.`,
+`(E) impede uso de estimativas.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Prudência:
+uso de cautela sem comprometer a neutralidade.`
+},
+
+{
+q:`39. A tempestividade significa que as informações devem ser disponibilizadas:`,
+a:[
+`(A) após auditoria completa.`,
+`(B) imediatamente após o encerramento.`,
+`(C) em tempo hábil para influenciar decisões.`,
+`(D) somente quando totalmente verificadas.`,
+`(E) apenas após aprovação societária.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Informação útil precisa chegar em tempo oportuno aos usuários.`
+},
+
+{
+q:`40. Patrimônio líquido corresponde:`,
+a:[
+`(A) às receitas acumuladas.`,
+`(B) aos ativos menos os passivos.`,
+`(C) às disponibilidades financeiras.`,
+`(D) aos lucros futuros esperados.`,
+`(E) aos ativos circulantes líquidos.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+PL = Ativos – Passivos`
+}
+
+];
+
+let atual = 0;
+let pontos = 0;
+let respondidas = Array(questoes.length).fill(false);
+let respostasAluno = Array(questoes.length).fill(null);
+
+function carregarQuestao(){
+
+const q = questoes[atual];
+
+document.getElementById("contador").innerText =
+`Questão ${atual + 31}`;
+
+document.getElementById("quiz").innerHTML = `
+
+<div class="card" id="card">
+
+<div class="enunciado">${q.q}</div>
+
+${q.a.map((alt,i)=>`
+<div class="alternativa" onclick="responder(${i})">
+${alt}
+</div>
+`).join("")}
+
+<div class="resposta">${q.r}</div>
+
+<div class="botoes">
+
+<button onclick="voltar()">⬅️ Voltar</button>
+
+<button onclick="proxima()">Próxima ➡️</button>
+
+<button onclick="mostrarResposta()" class="btn-largo">
+👁️ Mostrar Resposta
+</button>
+
+<button onclick="reiniciar()" class="btn-largo">
+🔄 Reiniciar
+</button>
+
+</div>
+
+</div>
+`;
+
+restaurarVisual();
+atualizarPainel();
+
+}
+
+function responder(i){
+
+if(respondidas[atual]) return;
+
+respondidas[atual] = true;
+respostasAluno[atual] = i;
+
+if(i === questoes[atual].c){
+pontos++;
+}
+
+marcarAlternativas();
+
+document.getElementById("card")
+.classList.add("exibir");
+
+atualizarScore();
+atualizarPainel();
+
+}
+
+function marcarAlternativas(){
+
+const alternativas =
+document.querySelectorAll(".alternativa");
+
+alternativas.forEach((alt,index)=>{
+
+if(index === questoes[atual].c){
+alt.classList.add("correta");
+}
+
+if(index === respostasAluno[atual]
+&& index !== questoes[atual].c){
+alt.classList.add("errada");
+}
+
+});
+
+}
+
+function restaurarVisual(){
+
+if(respondidas[atual]){
+
+marcarAlternativas();
+
+document.getElementById("card")
+.classList.add("exibir");
+
+}
+
+}
+
+function atualizarScore(){
+
+document.getElementById("score").innerText =
+`${pontos} / ${questoes.length}`;
+
+}
+
+function atualizarPainel(){
+
+const painel =
+document.getElementById("painelQuestoes");
+
+painel.innerHTML = "";
+
+questoes.forEach((q,i)=>{
+
+let status = "⏳";
+
+if(respondidas[i]){
+status =
+respostasAluno[i] === questoes[i].c
+? "✅" : "❌";
+}
+
+painel.innerHTML += `
+<button class="btn-numero ${i === atual ? 'ativo' : ''}"
+onclick="irPara(${i})">
+${i+31} ${status}
+</button>
+`;
+
+});
+
+}
+
+function irPara(i){
+atual = i;
+carregarQuestao();
+}
+
+function mostrarResposta(){
+document.getElementById("card")
+.classList.add("exibir");
+}
+
+function proxima(){
+
+if(atual < questoes.length -1){
+atual++;
+carregarQuestao();
+}
+
+}
+
+function voltar(){
+
+if(atual > 0){
+atual--;
+carregarQuestao();
+}
+
+}
+
+function reiniciar(){
+
+atual = 0;
+pontos = 0;
+
+respondidas =
+Array(questoes.length).fill(false);
+
+respostasAluno =
+Array(questoes.length).fill(null);
+
+atualizarScore();
+carregarQuestao();
+
+}
+
+carregarQuestao();
+atualizarScore();
+
+</script>
+
+</body>
+</html>
